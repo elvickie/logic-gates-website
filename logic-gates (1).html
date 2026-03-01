@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logic Gates — Interactive Learning</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* =============================================
+   GLOBAL VARIABLES & RESET
+   ============================================= */
+:root {
+  --bg-deep:    #030810;
+  --bg-panel:   #080f1e;
+  --bg-card:    #0b1529;
+  --border:     rgba(0, 200, 255, 0.15);
+  --cyan:       #00c8ff;
+  --green:      #00ff88;
+  --pink:       #ff2d78;
+  --yellow:     #ffe600;
+  --purple:     #b44dff;
+  --text:       #c8ddef;
+  --text-dim:   #4a6580;
+  --glow-cyan:  0 0 8px #00c8ff, 0 0 20px rgba(0,200,255,0.4);
+  --glow-green: 0 0 8px #00ff88, 0 0 20px rgba(0,255,136,0.4);
+  --glow-pink:  0 0 8px #ff2d78, 0 0 20px rgba(255,45,120,0.4);
+  --glow-yellow:0 0 8px #ffe600, 0 0 20px rgba(255,230,0,0.4);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Rajdhani', sans-serif;
+  background: var(--bg-deep);
+  color: var(--text);
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--cyan); border-radius: 3px; }
+
+/* =============================================
+   ANIMATED CIRCUIT BACKGROUND
+   ============================================= */
+#circuit-bg {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none; z-index: 0;
+  opacity: 0.18;
+}
+
+/* =============================================
+   NAVBAR
+   ============================================= */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2.5rem;
+  height: 64px;
+  background: rgba(3, 8, 16, 0.85);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+}
+
+.nav-logo {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: var(--cyan);
+  text-shadow: var(--glow-cyan);
+  letter-spacing: 3px;
+}
+
+.nav-logo span { color: var(--green); }
+
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+
+.nav-links a {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  text-decoration: none;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: color 0.3s, text-shadow 0.3s;
+  padding: 4px 0;
+  position: relative;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute; bottom: -2px; left: 0; right: 0;
+  height: 1px; background: var(--cyan);
+  transform: scaleX(0); transition: transform 0.3s;
+  box-shadow: var(--glow-cyan);
+}
+
+.nav-links a:hover { color: var(--cyan); }
+.nav-links a:hover::after { transform: scaleX(1); }
+
+/* Hamburger for mobile */
+.nav-toggle { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+.nav-toggle span { width: 24px; height: 2px; background: var(--cyan); transition: all 0.3s; }
+
+/* =============================================
+   SECTIONS
+   ============================================= */
+section {
+  position: relative; z-index: 1;
+  padding: 6rem 2rem;
+  min-height: 100vh;
+}
+
+.section-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--cyan);
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+  opacity: 0.7;
+}
+
+.section-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.8rem, 5vw, 3.5rem);
+  font-weight: 900;
+  line-height: 1.1;
+  margin-bottom: 1.5rem;
+}
+
+.section-title .accent { color: var(--cyan); text-shadow: var(--glow-cyan); }
+
+/* =============================================
+   HERO SECTION (#home)
+   ============================================= */
+#home {
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  text-align: center;
+  padding-top: 100px;
+}
+
+.hero-badge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 4px;
+  color: var(--green);
+  border: 1px solid rgba(0,255,136,0.3);
+  padding: 5px 16px;
+  border-radius: 2px;
+  margin-bottom: 1.5rem;
+  text-transform: uppercase;
+  animation: pulse-border 2s ease-in-out infinite;
+}
+
+@keyframes pulse-border {
+  0%, 100% { border-color: rgba(0,255,136,0.3); box-shadow: none; }
+  50%       { border-color: rgba(0,255,136,0.7); box-shadow: 0 0 12px rgba(0,255,136,0.2); }
+}
+
+.hero-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(2.5rem, 9vw, 7rem);
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 1rem;
+}
+
+.hero-title .line1 { color: var(--text); }
+.hero-title .line2 {
+  color: var(--cyan);
+  text-shadow: var(--glow-cyan);
+  display: block;
+}
+
+.hero-sub {
+  font-size: 1.1rem;
+  color: var(--text-dim);
+  max-width: 520px;
+  margin: 0 auto 2.5rem;
+  font-weight: 300;
+  line-height: 1.7;
+}
+
+.hero-buttons { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+
+.btn {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 12px 28px;
+  border: none; border-radius: 3px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.3s;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+
+.btn-primary {
+  background: var(--cyan);
+  color: var(--bg-deep);
+  box-shadow: var(--glow-cyan);
+}
+.btn-primary:hover { background: #fff; box-shadow: 0 0 20px rgba(0,200,255,0.8); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+}
+.btn-outline:hover {
+  background: rgba(0,200,255,0.08);
+  box-shadow: var(--glow-cyan);
+}
+
+/* Floating binary */
+.hero-float {
+  margin-top: 4rem;
+  display: flex; gap: 1.5rem;
+  justify-content: center; flex-wrap: wrap;
+}
+
+.hero-bit {
+  font-family: 'Orbitron', monospace;
+  font-size: 4rem;
+  font-weight: 900;
+  opacity: 0.06;
+  animation: float-bit 3s ease-in-out infinite;
+}
+.hero-bit:nth-child(2) { animation-delay: 0.5s; }
+.hero-bit:nth-child(3) { animation-delay: 1s; }
+.hero-bit:nth-child(4) { animation-delay: 1.5s; }
+.hero-bit:nth-child(5) { animation-delay: 2s; }
+
+@keyframes float-bit {
+  0%, 100% { transform: translateY(0); opacity: 0.06; }
+  50%       { transform: translateY(-12px); opacity: 0.12; }
+}
+
+/* Scroll indicator */
+.scroll-indicator {
+  position: absolute; bottom: 2rem;
+  left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center;
+  gap: 6px; opacity: 0.4;
+}
+.scroll-indicator span {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem; letter-spacing: 3px;
+  text-transform: uppercase;
+}
+.scroll-arrow { width: 16px; height: 16px; border-right: 1px solid var(--cyan); border-bottom: 1px solid var(--cyan); transform: rotate(45deg); animation: bounce 1.5s infinite; }
+@keyframes bounce { 0%, 100% { transform: rotate(45deg) translate(0,0); } 50% { transform: rotate(45deg) translate(4px,4px); } }
+
+/* =============================================
+   ABOUT SECTION
+   ============================================= */
+#about {
+  display: flex; flex-direction: column;
+  justify-content: center;
+  max-width: 1000px; margin: 0 auto;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-top: 3rem;
+}
+
+.about-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s, transform 0.3s;
+}
+
+.about-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+
+.about-card:hover { border-color: var(--cyan); transform: translateY(-3px); }
+.about-card:hover::before { opacity: 1; }
+
+.about-card-num {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 3rem; font-weight: 900;
+  color: var(--cyan); opacity: 0.15;
+  position: absolute; top: 1rem; right: 1.5rem;
+}
+
+.about-card h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1rem;
+  color: var(--green);
+  margin-bottom: 0.8rem;
+  letter-spacing: 2px;
+}
+
+.about-card p {
+  color: var(--text-dim);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  font-weight: 300;
+}
+
+/* =============================================
+   SIMULATOR SECTION
+   ============================================= */
+#simulator {
+  max-width: 1200px; margin: 0 auto;
+}
+
+/* Gate tabs */
+.gate-tabs {
+  display: flex; flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 2rem 0;
+}
+
+.gate-tab {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+  padding: 8px 18px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-dim);
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.3s;
+  text-transform: uppercase;
+}
+
+.gate-tab:hover { border-color: var(--cyan); color: var(--cyan); }
+.gate-tab.active {
+  background: var(--cyan);
+  color: var(--bg-deep);
+  border-color: var(--cyan);
+  box-shadow: var(--glow-cyan);
+  font-weight: 700;
+}
+
+/* Gate panel */
+.gate-panel {
+  display: none;
+  animation: panel-in 0.4s ease;
+}
+.gate-panel.active { display: block; }
+
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.gate-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+/* ---- INPUTS panel ---- */
+.inputs-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1.8rem;
+}
+
+.panel-title {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 4px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+
+.input-switch-row {
+  display: flex; align-items: center;
+  gap: 1rem; margin-bottom: 1.2rem;
+}
+
+.input-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1rem; font-weight: 700;
+  color: var(--text);
+  width: 24px;
+}
+
+/* Toggle switch */
+.toggle-wrap { position: relative; }
+
+.toggle-input { display: none; }
+
+.toggle-label {
+  display: flex; align-items: center;
+  width: 64px; height: 32px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.toggle-label::before {
+  content: '';
+  position: absolute; left: 4px;
+  width: 24px; height: 24px;
+  background: var(--text-dim);
+  border-radius: 50%;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s;
+}
+
+.toggle-input:checked + .toggle-label {
+  background: rgba(0,255,136,0.1);
+  border-color: var(--green);
+  box-shadow: 0 0 10px rgba(0,255,136,0.3);
+}
+
+.toggle-input:checked + .toggle-label::before {
+  transform: translateX(32px);
+  background: var(--green);
+  box-shadow: var(--glow-green);
+}
+
+.toggle-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.4rem; font-weight: 900;
+  color: var(--text-dim);
+  width: 20px;
+  transition: color 0.3s;
+}
+
+.toggle-value.on { color: var(--green); text-shadow: var(--glow-green); }
+
+/* ---- GATE DIAGRAM panel ---- */
+.diagram-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1.8rem;
+  display: flex; flex-direction: column;
+  align-items: center;
+}
+
+.gate-svg-wrap {
+  width: 100%;
+  max-width: 220px;
+  margin: 1rem auto;
+}
+
+.gate-svg-wrap svg { width: 100%; height: auto; }
+
+.gate-name-display {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.5rem; font-weight: 900;
+  color: var(--cyan);
+  text-shadow: var(--glow-cyan);
+  text-align: center;
+  margin-top: 0.8rem;
+}
+
+.gate-desc {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  text-align: center;
+  margin-top: 0.5rem;
+  line-height: 1.5;
+  font-weight: 300;
+}
+
+/* Output LED */
+.output-section {
+  display: flex; align-items: center;
+  justify-content: center; gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.output-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  color: var(--text-dim);
+}
+
+.led {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.3), var(--text-dim));
+  border: 2px solid rgba(255,255,255,0.1);
+  transition: background 0.3s, box-shadow 0.5s, border-color 0.3s;
+  position: relative;
+}
+
+.led::after {
+  content: '';
+  position: absolute;
+  width: 30%; height: 30%;
+  top: 20%; left: 25%;
+  background: rgba(255,255,255,0.5);
+  border-radius: 50%;
+  filter: blur(2px);
+}
+
+.led.on {
+  background: radial-gradient(circle at 35% 35%, #fffbe0, var(--green));
+  border-color: var(--green);
+  box-shadow: 0 0 12px var(--green), 0 0 30px rgba(0,255,136,0.5), 0 0 60px rgba(0,255,136,0.2);
+  animation: led-pulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes led-pulse {
+  from { box-shadow: 0 0 12px var(--green), 0 0 30px rgba(0,255,136,0.5); }
+  to   { box-shadow: 0 0 16px var(--green), 0 0 50px rgba(0,255,136,0.7), 0 0 80px rgba(0,255,136,0.3); }
+}
+
+.output-val {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2rem; font-weight: 900;
+  color: var(--text-dim);
+  transition: color 0.3s, text-shadow 0.3s;
+}
+.output-val.on { color: var(--green); text-shadow: var(--glow-green); }
+
+/* ---- TRUTH TABLE panel ---- */
+.truth-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1.8rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.85rem;
+}
+
+th {
+  color: var(--cyan);
+  padding: 8px 12px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  letter-spacing: 2px;
+}
+
+td {
+  padding: 10px 12px;
+  text-align: center;
+  color: var(--text-dim);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  transition: background 0.3s, color 0.3s;
+}
+
+tr.active-row td {
+  color: var(--green);
+  background: rgba(0,255,136,0.07);
+  box-shadow: inset 0 0 0 1px rgba(0,255,136,0.2);
+}
+
+tr.active-row td:last-child { font-weight: 700; }
+
+/* Gate expression */
+.gate-expr {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--purple);
+  text-align: center;
+  margin-top: 1rem;
+  padding: 8px;
+  border: 1px solid rgba(180,77,255,0.2);
+  border-radius: 3px;
+  background: rgba(180,77,255,0.05);
+  letter-spacing: 1px;
+}
+
+/* =============================================
+   QUIZ SECTION
+   ============================================= */
+#quiz {
+  max-width: 800px; margin: 0 auto;
+}
+
+.quiz-container {
+  margin-top: 3rem;
+}
+
+.quiz-q {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  transition: border-color 0.3s;
+}
+
+.quiz-q.correct { border-color: var(--green); box-shadow: 0 0 15px rgba(0,255,136,0.1); }
+.quiz-q.wrong   { border-color: var(--pink);  box-shadow: 0 0 15px rgba(255,45,120,0.1); }
+
+.quiz-question {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.95rem; font-weight: 700;
+  color: var(--text);
+  margin-bottom: 1.2rem;
+  line-height: 1.5;
+}
+
+.quiz-q-num {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem; letter-spacing: 3px;
+  color: var(--cyan); opacity: 0.6;
+  margin-bottom: 0.5rem;
+}
+
+.quiz-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.quiz-opt {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.8rem;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.2s;
+  text-align: left;
+  letter-spacing: 1px;
+}
+
+.quiz-opt:hover { border-color: var(--cyan); background: rgba(0,200,255,0.05); color: var(--cyan); }
+.quiz-opt.correct-ans { border-color: var(--green) !important; background: rgba(0,255,136,0.1) !important; color: var(--green) !important; }
+.quiz-opt.wrong-ans   { border-color: var(--pink)  !important; background: rgba(255,45,120,0.1) !important; color: var(--pink) !important; }
+.quiz-opt:disabled { cursor: default; }
+
+.quiz-feedback {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  margin-top: 0.8rem;
+  padding: 8px 12px;
+  border-radius: 3px;
+  letter-spacing: 1px;
+  display: none;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok { color: var(--green); background: rgba(0,255,136,0.08); border: 1px solid rgba(0,255,136,0.2); }
+.quiz-feedback.nope { color: var(--pink); background: rgba(255,45,120,0.08); border: 1px solid rgba(255,45,120,0.2); }
+
+.quiz-score-bar {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2rem;
+  text-align: center;
+  margin-top: 2rem;
+  display: none;
+}
+
+.quiz-score-bar.show { display: block; animation: panel-in 0.4s ease; }
+
+.score-num {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 4rem; font-weight: 900;
+  color: var(--cyan);
+  text-shadow: var(--glow-cyan);
+}
+
+.score-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem; letter-spacing: 3px;
+  color: var(--text-dim);
+  margin-top: 0.5rem;
+}
+
+.btn-retake {
+  margin-top: 1.5rem;
+  display: inline-block;
+}
+
+/* =============================================
+   FOOTER
+   ============================================= */
+footer {
+  position: relative; z-index: 1;
+  text-align: center;
+  padding: 3rem 2rem;
+  border-top: 1px solid var(--border);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+}
+
+footer span { color: var(--cyan); }
+
+/* =============================================
+   FADE-IN ANIMATION (scroll reveal)
+   ============================================= */
+.fade-up {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.fade-up.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stagger children */
+.fade-up.delay-1 { transition-delay: 0.1s; }
+.fade-up.delay-2 { transition-delay: 0.2s; }
+.fade-up.delay-3 { transition-delay: 0.3s; }
+.fade-up.delay-4 { transition-delay: 0.4s; }
+
+/* =============================================
+   RESPONSIVE
+   ============================================= */
+@media (max-width: 900px) {
+  .gate-layout { grid-template-columns: 1fr; }
+  .about-grid  { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .nav-links { display: none; flex-direction: column; position: absolute; top: 64px; left: 0; right: 0; background: rgba(3,8,16,0.97); padding: 1.5rem; gap: 1rem; border-bottom: 1px solid var(--border); }
+  .nav-links.open { display: flex; }
+  .nav-toggle { display: flex; }
+  .quiz-options { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     ANIMATED CIRCUIT BOARD SVG BACKGROUND
+     ============================================================ -->
+<canvas id="circuit-bg"></canvas>
+
+<!-- ============================================================
+     NAVIGATION BAR
+     ============================================================ -->
+<nav>
+  <div class="nav-logo">LOGIC<span>GATES</span></div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#simulator">Simulator</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nav-toggle" id="navToggle" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ============================================================
+     HERO SECTION
+     ============================================================ -->
+<section id="home">
+  <div class="hero-badge">INTERACTIVE LEARNING PLATFORM</div>
+
+  <h1 class="hero-title fade-up">
+    <span class="line1">UNDERSTAND</span>
+    <span class="line2">LOGIC GATES</span>
+  </h1>
+
+  <p class="hero-sub fade-up delay-1">
+    The fundamental building blocks of every digital system ever created.
+    Toggle inputs, watch outputs respond — learn by doing.
+  </p>
+
+  <div class="hero-buttons fade-up delay-2">
+    <a href="#simulator" class="btn btn-primary">⚡ Open Simulator</a>
+    <a href="#about" class="btn btn-outline">Learn More</a>
+  </div>
+
+  <div class="hero-float fade-up delay-3">
+    <span class="hero-bit">0</span>
+    <span class="hero-bit">1</span>
+    <span class="hero-bit">0</span>
+    <span class="hero-bit">1</span>
+    <span class="hero-bit">1</span>
+  </div>
+
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     ABOUT SECTION
+     ============================================================ -->
+<section id="about">
+  <div class="section-label">Foundation</div>
+  <h2 class="section-title fade-up">What Are <span class="accent">Logic Gates?</span></h2>
+  <p class="fade-up delay-1" style="color:var(--text-dim);max-width:600px;line-height:1.8;font-size:1rem;margin-bottom:2rem;font-weight:300;">
+    Logic gates are electronic circuits that perform Boolean operations on one or more binary inputs to produce a single binary output. They are the microscopic transistors inside every CPU, GPU, and microcontroller.
+  </p>
+
+  <div class="about-grid">
+    <div class="about-card fade-up delay-1">
+      <div class="about-card-num">01</div>
+      <h3>Binary Logic</h3>
+      <p>Computers only understand two states: HIGH (1) and LOW (0). Logic gates manipulate these states to perform all computations from 2+2 to running an AI model.</p>
+    </div>
+    <div class="about-card fade-up delay-2">
+      <div class="about-card-num">02</div>
+      <h3>Boolean Algebra</h3>
+      <p>Invented by George Boole in 1854, Boolean algebra defines rules for combining TRUE/FALSE values. Every logic gate implements a Boolean operation.</p>
+    </div>
+    <div class="about-card fade-up delay-3">
+      <div class="about-card-num">03</div>
+      <h3>Universal Gates</h3>
+      <p>NAND and NOR are called "universal gates" because any other gate (AND, OR, NOT, XOR...) can be built from them alone. Your CPU is billions of NAND gates.</p>
+    </div>
+    <div class="about-card fade-up delay-4">
+      <div class="about-card-num">04</div>
+      <h3>Real-World Use</h3>
+      <p>Logic gates power arithmetic units, memory cells, multiplexers, encoders, and every digital signal processor. They operate at speeds of billions per second.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SIMULATOR SECTION
+     ============================================================ -->
+<section id="simulator">
+  <div class="section-label">Interactive</div>
+  <h2 class="section-title fade-up">Gate <span class="accent">Simulator</span></h2>
+  <p class="fade-up delay-1" style="color:var(--text-dim);font-size:1rem;margin-bottom:1rem;font-weight:300;">
+    Toggle the input switches and watch the output LED respond in real-time.
+  </p>
+
+  <!-- Gate type selector tabs -->
+  <div class="gate-tabs fade-up delay-2" id="gateTabs">
+    <!-- Tabs injected by JS -->
+  </div>
+
+  <!-- Each gate panel is rendered by JS -->
+  <div id="gatePanels"></div>
+</section>
+
+<!-- ============================================================
+     QUIZ SECTION
+     ============================================================ -->
+<section id="quiz">
+  <div class="section-label">Test Yourself</div>
+  <h2 class="section-title fade-up">Knowledge <span class="accent">Quiz</span></h2>
+  <p class="fade-up delay-1" style="color:var(--text-dim);font-size:1rem;font-weight:300;">
+    Answer 8 questions about logic gates. Each one unlocks after you answer.
+  </p>
+  <div class="quiz-container" id="quizContainer"></div>
+  <div class="quiz-score-bar" id="quizScore">
+    <div class="score-num" id="scoreNum">0/8</div>
+    <div class="score-label">CORRECT ANSWERS</div>
+    <button class="btn btn-outline btn-retake" onclick="buildQuiz()">↺ RETAKE QUIZ</button>
+  </div>
+</section>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer>
+  BUILT FOR LEARNING · <span>LOGIC GATES</span> · BINARY EVERYTHING
+</footer>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+/* =============================================================
+   DATA — All gate definitions in one place
+   ============================================================= */
+const GATES = [
+  {
+    id: 'and', name: 'AND', color: '#00c8ff',
+    expr: 'Q = A · B',
+    desc: 'Output is HIGH only when BOTH inputs are HIGH.',
+    fn: (a, b) => a && b,
+    truthRows: [[0,0,0],[0,1,0],[1,0,0],[1,1,1]],
+    /* SVG path: classic AND gate shape */
+    svgPath: `<svg viewBox="0 0 140 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="0"   y1="26" x2="50"  y2="26" stroke="#00c8ff" stroke-width="2"/>
+      <line x1="0"   y1="54" x2="50"  y2="54" stroke="#00c8ff" stroke-width="2"/>
+      <line x1="50"  y1="14" x2="50"  y2="66" stroke="#00c8ff" stroke-width="2"/>
+      <line x1="50"  y1="14" x2="90"  y2="14" stroke="#00c8ff" stroke-width="2"/>
+      <line x1="50"  y1="66" x2="90"  y2="66" stroke="#00c8ff" stroke-width="2"/>
+      <path d="M90 14 Q130 14 130 40 Q130 66 90 66" stroke="#00c8ff" stroke-width="2" fill="none"/>
+      <line x1="130" y1="40" x2="140" y2="40" stroke="#00c8ff" stroke-width="2"/>
+    </svg>`
+  },
+  {
+    id: 'or', name: 'OR', color: '#00ff88',
+    expr: 'Q = A + B',
+    desc: 'Output is HIGH when AT LEAST ONE input is HIGH.',
+    fn: (a, b) => a || b,
+    truthRows: [[0,0,0],[0,1,1],[1,0,1],[1,1,1]],
+    svgPath: `<svg viewBox="0 0 140 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="0"   y1="26" x2="40"  y2="26" stroke="#00ff88" stroke-width="2"/>
+      <line x1="0"   y1="54" x2="40"  y2="54" stroke="#00ff88" stroke-width="2"/>
+      <path d="M35 14 Q55 40 35 66" stroke="#00ff88" stroke-width="2" fill="none"/>
+      <path d="M35 14 L90 14 Q125 14 135 40 Q125 66 90 66 L35 66" stroke="#00ff88" stroke-width="2" fill="none"/>
+      <line x1="135" y1="40" x2="140" y2="40" stroke="#00ff88" stroke-width="2"/>
+    </svg>`
+  },
+  {
+    id: 'not', name: 'NOT', color: '#ff2d78',
+    expr: 'Q = Ā',
+    desc: 'Inverts the input. HIGH becomes LOW, LOW becomes HIGH.',
+    fn: (a, b) => !a,
+    truthRows: [[0,'-',1],[1,'-',0]],
+    singleInput: true,
+    svgPath: `<svg viewBox="0 0 140 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="0" y1="40" x2="35" y2="40" stroke="#ff2d78" stroke-width="2"/>
+      <polygon points="35,14 35,66 100,40" stroke="#ff2d78" stroke-width="2" fill="none"/>
+      <circle cx="108" cy="40" r="8" stroke="#ff2d78" stroke-width="2" fill="none"/>
+      <line x1="116" y1="40" x2="140" y2="40" stroke="#ff2d78" stroke-width="2"/>
+    </svg>`
+  },
+  {
+    id: 'nand', name: 'NAND', color: '#ffe600',
+    expr: 'Q = ¬(A · B)',
+    desc: 'Opposite of AND. LOW only when both inputs are HIGH.',
+    fn: (a, b) => !(a && b),
+    truthRows: [[0,0,1],[0,1,1],[1,0,1],[1,1,0]],
+    svgPath: `<svg viewBox="0 0 150 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="0"   y1="26" x2="50"  y2="26" stroke="#ffe600" stroke-width="2"/>
+      <line x1="0"   y1="54" x2="50"  y2="54" stroke="#ffe600" stroke-width="2"/>
+      <line x1="50"  y1="14" x2="50"  y2="66" stroke="#ffe600" stroke-width="2"/>
+      <line x1="50"  y1="14" x2="90"  y2="14" stroke="#ffe600" stroke-width="2"/>
+      <line x1="50"  y1="66" x2="90"  y2="66" stroke="#ffe600" stroke-width="2"/>
+      <path d="M90 14 Q130 14 130 40 Q130 66 90 66" stroke="#ffe600" stroke-width="2" fill="none"/>
+      <circle cx="138" cy="40" r="8" stroke="#ffe600" stroke-width="2" fill="none"/>
+      <line x1="146" y1="40" x2="150" y2="40" stroke="#ffe600" stroke-width="2"/>
+    </svg>`
+  },
+  {
+    id: 'nor', name: 'NOR', color: '#b44dff',
+    expr: 'Q = ¬(A + B)',
+    desc: 'Opposite of OR. HIGH only when BOTH inputs are LOW.',
+    fn: (a, b) => !(a || b),
+    truthRows: [[0,0,1],[0,1,0],[1,0,0],[1,1,0]],
+    svgPath: `<svg viewBox="0 0 150 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="0"   y1="26" x2="40"  y2="26" stroke="#b44dff" stroke-width="2"/>
+      <line x1="0"   y1="54" x2="40"  y2="54" stroke="#b44dff" stroke-width="2"/>
+      <path d="M35 14 Q55 40 35 66" stroke="#b44dff" stroke-width="2" fill="none"/>
+      <path d="M35 14 L90 14 Q125 14 130 40 Q125 66 90 66 L35 66" stroke="#b44dff" stroke-width="2" fill="none"/>
+      <circle cx="138" cy="40" r="8" stroke="#b44dff" stroke-width="2" fill="none"/>
+      <line x1="146" y1="40" x2="150" y2="40" stroke="#b44dff" stroke-width="2"/>
+    </svg>`
+  },
+  {
+    id: 'xor', name: 'XOR', color: '#ff8c00',
+    expr: 'Q = A ⊕ B',
+    desc: 'High when inputs are DIFFERENT. The "exclusive or".',
+    fn: (a, b) => a !== b,
+    truthRows: [[0,0,0],[0,1,1],[1,0,1],[1,1,0]],
+    svgPath: `<svg viewBox="0 0 140 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="0"   y1="26" x2="44"  y2="26" stroke="#ff8c00" stroke-width="2"/>
+      <line x1="0"   y1="54" x2="44"  y2="54" stroke="#ff8c00" stroke-width="2"/>
+      <path d="M30 14 Q50 40 30 66" stroke="#ff8c00" stroke-width="2" fill="none"/>
+      <path d="M38 14 Q58 40 38 66" stroke="#ff8c00" stroke-width="2" fill="none"/>
+      <path d="M38 14 L90 14 Q125 14 135 40 Q125 66 90 66 L38 66" stroke="#ff8c00" stroke-width="2" fill="none"/>
+      <line x1="135" y1="40" x2="140" y2="40" stroke="#ff8c00" stroke-width="2"/>
+    </svg>`
+  },
+  {
+    id: 'xnor', name: 'XNOR', color: '#00e5ff',
+    expr: 'Q = ¬(A ⊕ B)',
+    desc: 'HIGH when inputs are the SAME. The "equality" gate.',
+    fn: (a, b) => a === b,
+    truthRows: [[0,0,1],[0,1,0],[1,0,0],[1,1,1]],
+    svgPath: `<svg viewBox="0 0 150 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="0"   y1="26" x2="44"  y2="26" stroke="#00e5ff" stroke-width="2"/>
+      <line x1="0"   y1="54" x2="44"  y2="54" stroke="#00e5ff" stroke-width="2"/>
+      <path d="M30 14 Q50 40 30 66" stroke="#00e5ff" stroke-width="2" fill="none"/>
+      <path d="M38 14 Q58 40 38 66" stroke="#00e5ff" stroke-width="2" fill="none"/>
+      <path d="M38 14 L90 14 Q120 14 130 40 Q120 66 90 66 L38 66" stroke="#00e5ff" stroke-width="2" fill="none"/>
+      <circle cx="138" cy="40" r="8" stroke="#00e5ff" stroke-width="2" fill="none"/>
+      <line x1="146" y1="40" x2="150" y2="40" stroke="#00e5ff" stroke-width="2"/>
+    </svg>`
+  }
+];
+
+/* =============================================================
+   BUILD SIMULATOR — Injects HTML for all gates
+   ============================================================= */
+function buildSimulator() {
+  const tabsEl   = document.getElementById('gateTabs');
+  const panelsEl = document.getElementById('gatePanels');
+  tabsEl.innerHTML   = '';
+  panelsEl.innerHTML = '';
+
+  GATES.forEach((gate, i) => {
+    /* --- TAB --- */
+    const tab = document.createElement('button');
+    tab.className = 'gate-tab' + (i === 0 ? ' active' : '');
+    tab.textContent = gate.name;
+    tab.dataset.gate = gate.id;
+    tab.onclick = () => switchGate(gate.id);
+    tabsEl.appendChild(tab);
+
+    /* --- PANEL --- */
+    const isSingle = gate.singleInput;
+
+    // Build truth table rows
+    const tRows = gate.truthRows.map((row, ri) => {
+      const cols = row.map((v, ci) => {
+        // last column is output
+        return ci === row.length - 1
+          ? `<td style="color:${gate.color}">${v}</td>`
+          : `<td>${v}</td>`;
+      }).join('');
+      return `<tr id="${gate.id}-tr-${ri}" data-row="${ri}">${cols}</tr>`;
+    }).join('');
+
+    // Truth table header — NOT gate only has A and Q
+    const thCols = isSingle
+      ? '<th>A</th><th>—</th><th>Q</th>'
+      : '<th>A</th><th>B</th><th>Q</th>';
+
+    const panel = document.createElement('div');
+    panel.className = 'gate-panel' + (i === 0 ? ' active' : '');
+    panel.id = 'panel-' + gate.id;
+    panel.innerHTML = `
+    <div class="gate-layout">
+
+      <!-- INPUTS -->
+      <div class="inputs-panel">
+        <div class="panel-title">// INPUTS</div>
+
+        <!-- Input A -->
+        <div class="input-switch-row">
+          <span class="input-label">A</span>
+          <div class="toggle-wrap">
+            <input type="checkbox" class="toggle-input" id="${gate.id}-inA">
+            <label class="toggle-label" for="${gate.id}-inA"></label>
+          </div>
+          <span class="toggle-value" id="${gate.id}-valA">0</span>
+        </div>
+
+        <!-- Input B (hidden for NOT gate) -->
+        <div class="input-switch-row" id="${gate.id}-rowB" style="${isSingle ? 'opacity:0.3;pointer-events:none' : ''}">
+          <span class="input-label">B</span>
+          <div class="toggle-wrap">
+            <input type="checkbox" class="toggle-input" id="${gate.id}-inB">
+            <label class="toggle-label" for="${gate.id}-inB"></label>
+          </div>
+          <span class="toggle-value" id="${gate.id}-valB">0</span>
+        </div>
+
+        <!-- Output -->
+        <div style="margin-top:2rem;border-top:1px solid var(--border);padding-top:1.5rem;">
+          <div class="panel-title">// OUTPUT</div>
+          <div class="output-section">
+            <span class="output-label">Q</span>
+            <div class="led" id="${gate.id}-led"></div>
+            <span class="output-val" id="${gate.id}-out">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DIAGRAM -->
+      <div class="diagram-panel">
+        <div class="panel-title">// CIRCUIT SYMBOL</div>
+        <div class="gate-svg-wrap">${gate.svgPath}</div>
+        <div class="gate-name-display" style="color:${gate.color};text-shadow:0 0 8px ${gate.color},0 0 20px ${gate.color}66">
+          ${gate.name}
+        </div>
+        <p class="gate-desc">${gate.desc}</p>
+        <div class="gate-expr">${gate.expr}</div>
+      </div>
+
+      <!-- TRUTH TABLE -->
+      <div class="truth-panel">
+        <div class="panel-title">// TRUTH TABLE</div>
+        <table>
+          <thead><tr>${thCols}</tr></thead>
+          <tbody>${tRows}</tbody>
+        </table>
+      </div>
+
+    </div>`;
+    panelsEl.appendChild(panel);
+
+    /* --- Wire up toggle events --- */
+    document.getElementById(`${gate.id}-inA`).addEventListener('change', () => updateGate(gate));
+    document.getElementById(`${gate.id}-inB`).addEventListener('change', () => updateGate(gate));
+  });
+
+  // Initial state update for the first gate
+  updateGate(GATES[0]);
+}
+
+/* =============================================================
+   SWITCH GATE — Show the selected gate panel
+   ============================================================= */
+function switchGate(gateId) {
+  // Update tabs
+  document.querySelectorAll('.gate-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.gate === gateId);
+  });
+  // Update panels
+  document.querySelectorAll('.gate-panel').forEach(p => {
+    p.classList.toggle('active', p.id === 'panel-' + gateId);
+  });
+  // Refresh output for newly shown gate
+  const gate = GATES.find(g => g.id === gateId);
+  if (gate) updateGate(gate);
+}
+
+/* =============================================================
+   UPDATE GATE — Recalculate output and update UI
+   ============================================================= */
+function updateGate(gate) {
+  const inA   = document.getElementById(`${gate.id}-inA`);
+  const inB   = document.getElementById(`${gate.id}-inB`);
+  const valA  = document.getElementById(`${gate.id}-valA`);
+  const valB  = document.getElementById(`${gate.id}-valB`);
+  const led   = document.getElementById(`${gate.id}-led`);
+  const outEl = document.getElementById(`${gate.id}-out`);
+
+  if (!inA) return;
+
+  // Get boolean input values
+  const a = inA.checked ? 1 : 0;
+  const b = inB ? (inB.checked ? 1 : 0) : 0;
+
+  // Compute output using the gate's function
+  const q = gate.fn(a, b) ? 1 : 0;
+
+  // Update value labels
+  valA.textContent = a;
+  valA.className = 'toggle-value' + (a ? ' on' : '');
+
+  if (valB) {
+    valB.textContent = b;
+    valB.className = 'toggle-value' + (b ? ' on' : '');
+  }
+
+  // Update output LED and value
+  led.className   = 'led' + (q ? ' on' : '');
+  outEl.textContent = q;
+  outEl.className = 'output-val' + (q ? ' on' : '');
+
+  // Highlight active truth table row
+  gate.truthRows.forEach((row, ri) => {
+    const tr = document.getElementById(`${gate.id}-tr-${ri}`);
+    if (!tr) return;
+    // Match row: for NOT gate only check A column
+    const match = gate.singleInput
+      ? row[0] === a
+      : row[0] === a && row[1] === b;
+    tr.classList.toggle('active-row', match);
+  });
+
+  // Play subtle click sound
+  playTick();
+}
+
+/* =============================================================
+   SOUND EFFECT — Web Audio API for a soft click
+   ============================================================= */
+const audioCtx = typeof AudioContext !== 'undefined' ? new AudioContext() : null;
+
+function playTick() {
+  if (!audioCtx) return;
+  try {
+    const osc  = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.12);
+  } catch(e) { /* silently ignore */ }
+}
+
+/* =============================================================
+   QUIZ — Questions and rendering
+   ============================================================= */
+const QUIZ_QS = [
+  {
+    q: 'What is the output of an AND gate when A=1 and B=0?',
+    opts: ['0', '1', 'Undefined', 'Depends on power'],
+    ans: 0, explain: 'AND outputs 1 ONLY when both inputs are 1.'
+  },
+  {
+    q: 'Which gate is called a "Universal Gate" because it can implement ANY other gate?',
+    opts: ['AND', 'OR', 'NAND', 'XOR'],
+    ans: 2, explain: 'NAND (and NOR) are universal — any circuit can be built from them.'
+  },
+  {
+    q: 'What does an XOR gate output when A=1 and B=1?',
+    opts: ['0', '1', 'Error', 'Depends on order'],
+    ans: 0, explain: 'XOR outputs 1 only when inputs are DIFFERENT. Same inputs → 0.'
+  },
+  {
+    q: 'A NOT gate (inverter) receives input A=0. What is the output?',
+    opts: ['0', '1', '0.5', 'NULL'],
+    ans: 1, explain: 'NOT inverts. NOT(0) = 1, NOT(1) = 0.'
+  },
+  {
+    q: 'Which gate outputs HIGH only when ALL inputs are LOW?',
+    opts: ['AND', 'NOR', 'OR', 'XNOR'],
+    ans: 1, explain: 'NOR = NOT OR. Output is 1 only when OR would produce 0, i.e., all inputs = 0.'
+  },
+  {
+    q: 'An OR gate has A=0 and B=0. What is Q?',
+    opts: ['1', '0', 'Undefined', '0.5'],
+    ans: 1, explain: 'OR outputs 1 when at least one input is 1. Both being 0 gives output 0.'
+  },
+  {
+    q: 'Boolean expression Q = ¬(A · B) corresponds to which gate?',
+    opts: ['AND', 'NOR', 'NAND', 'XNOR'],
+    ans: 2, explain: 'NAND = NOT AND. The expression ¬(A · B) is exactly the NAND operation.'
+  },
+  {
+    q: 'XNOR is sometimes called the _____ gate.',
+    opts: ['Difference', 'Equality', 'Inverter', 'Buffer'],
+    ans: 1, explain: 'XNOR outputs 1 when both inputs are equal (both 0 or both 1), so it checks equality.'
+  }
+];
+
+let quizAnswered = 0;
+let quizCorrect  = 0;
+
+function buildQuiz() {
+  quizAnswered = 0;
+  quizCorrect  = 0;
+  const container = document.getElementById('quizContainer');
+  const scoreBar  = document.getElementById('quizScore');
+  scoreBar.classList.remove('show');
+  container.innerHTML = '';
+
+  QUIZ_QS.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q fade-up';
+    div.id = `qq-${qi}`;
+    div.style.transitionDelay = `${qi * 0.08}s`;
+
+    const optsHTML = q.opts.map((opt, oi) =>
+      `<button class="quiz-opt" onclick="answerQuiz(${qi},${oi})" id="qopt-${qi}-${oi}">${opt}</button>`
+    ).join('');
+
+    div.innerHTML = `
+      <div class="quiz-q-num">Q${qi+1} / ${QUIZ_QS.length}</div>
+      <div class="quiz-question">${q.q}</div>
+      <div class="quiz-options">${optsHTML}</div>
+      <div class="quiz-feedback" id="qfb-${qi}"></div>
+    `;
+    container.appendChild(div);
+    // Trigger animation
+    requestAnimationFrame(() => requestAnimationFrame(() => div.classList.add('visible')));
+  });
+}
+
+function answerQuiz(qi, chosen) {
+  const q   = QUIZ_QS[qi];
+  const fb  = document.getElementById(`qfb-${qi}`);
+  const div = document.getElementById(`qq-${qi}`);
+
+  // Disable all options for this question
+  for (let i = 0; i < q.opts.length; i++) {
+    const btn = document.getElementById(`qopt-${qi}-${i}`);
+    btn.disabled = true;
+  }
+
+  const correct = chosen === q.ans;
+  if (correct) quizCorrect++;
+  quizAnswered++;
+
+  // Style the chosen option
+  document.getElementById(`qopt-${qi}-${chosen}`).classList.add(correct ? 'correct-ans' : 'wrong-ans');
+  // Always show correct answer
+  document.getElementById(`qopt-${qi}-${q.ans}`).classList.add('correct-ans');
+
+  div.classList.add(correct ? 'correct' : 'wrong');
+
+  fb.className = `quiz-feedback show ${correct ? 'ok' : 'nope'}`;
+  fb.textContent = correct ? `✓ Correct! ${q.explain}` : `✗ Incorrect. ${q.explain}`;
+
+  // Show score when all answered
+  if (quizAnswered === QUIZ_QS.length) {
+    setTimeout(() => {
+      document.getElementById('scoreNum').textContent = `${quizCorrect}/${QUIZ_QS.length}`;
+      document.getElementById('quizScore').classList.add('show');
+    }, 600);
+  }
+}
+
+/* =============================================================
+   CIRCUIT BOARD CANVAS BACKGROUND
+   ============================================================= */
+function initCircuitBg() {
+  const canvas = document.getElementById('circuit-bg');
+  const ctx    = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Create random circuit lines
+  const nodes = [];
+  const GRID  = 60;
+
+  function makeNodes() {
+    nodes.length = 0;
+    const cols = Math.ceil(canvas.width  / GRID) + 2;
+    const rows = Math.ceil(canvas.height / GRID) + 2;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (Math.random() > 0.55) { // sparse
+          nodes.push({
+            x: c * GRID + (Math.random() - 0.5) * GRID * 0.4,
+            y: r * GRID + (Math.random() - 0.5) * GRID * 0.4,
+            pulse: Math.random() * Math.PI * 2
+          });
+        }
+      }
+    }
+  }
+  makeNodes();
+
+  // Pulse particles travelling along paths
+  const particles = Array.from({length: 18}, () => ({
+    ni: Math.floor(Math.random() * nodes.length),
+    progress: 0,
+    speed: 0.004 + Math.random() * 0.006
+  }));
+
+  function draw(t) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw edges between nearby nodes
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i+1; j < nodes.length; j++) {
+        const n1 = nodes[i], n2 = nodes[j];
+        const dx = n2.x - n1.x, dy = n2.y - n1.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < GRID * 1.8) {
+          ctx.beginPath();
+          ctx.strokeStyle = 'rgba(0,200,255,0.35)';
+          ctx.lineWidth   = 0.5;
+          // Right-angle routing (Manhattan-style circuit lines)
+          ctx.moveTo(n1.x, n1.y);
+          ctx.lineTo(n2.x, n1.y);
+          ctx.lineTo(n2.x, n2.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Draw nodes (small dots with pulse)
+    nodes.forEach(n => {
+      const pulse = 0.5 + 0.5 * Math.sin(t * 0.001 + n.pulse);
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, 2 + pulse, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0,200,255,${0.3 + 0.3 * pulse})`;
+      ctx.fill();
+    });
+
+    // Draw travelling particles
+    particles.forEach(p => {
+      p.progress += p.speed;
+      if (p.progress >= 1) {
+        p.progress = 0;
+        p.ni = Math.floor(Math.random() * nodes.length);
+      }
+      // Find next node
+      const from = nodes[p.ni];
+      const toIdx = (p.ni + 1) % nodes.length;
+      const to    = nodes[toIdx];
+      const x = from.x + (to.x - from.x) * p.progress;
+      const y = from.y + (to.y - from.y) * p.progress;
+      const grd = ctx.createRadialGradient(x, y, 0, x, y, 6);
+      grd.addColorStop(0, 'rgba(0,255,136,0.9)');
+      grd.addColorStop(1, 'rgba(0,255,136,0)');
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = grd;
+      ctx.fill();
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  requestAnimationFrame(draw);
+  window.addEventListener('resize', makeNodes);
+}
+
+/* =============================================================
+   SCROLL REVEAL — Fade-in sections as they scroll into view
+   ============================================================= */
+function initScrollReveal() {
+  const els = document.querySelectorAll('.fade-up');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  els.forEach(el => obs.observe(el));
+}
+
+/* =============================================================
+   NAV MOBILE TOGGLE
+   ============================================================= */
+function toggleNav() {
+  document.getElementById('navLinks').classList.toggle('open');
+}
+
+// Close nav on link click (mobile)
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', () => {
+    document.getElementById('navLinks').classList.remove('open');
+  });
+});
+
+/* =============================================================
+   INIT — Run everything on page load
+   ============================================================= */
+window.addEventListener('DOMContentLoaded', () => {
+  initCircuitBg();
+  buildSimulator();
+  buildQuiz();
+  initScrollReveal();
+
+  // Reveal hero items immediately
+  document.querySelectorAll('#home .fade-up').forEach(el => {
+    setTimeout(() => el.classList.add('visible'), 200);
+  });
+});
+</script>
+</body>
+</html>
